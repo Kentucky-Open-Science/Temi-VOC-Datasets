@@ -4,7 +4,7 @@ import pandas as pd
 INPUT_FILES = ["old-sensor.csv", "new-sensor.csv"]
 
 for file in INPUT_FILES:
-	df = pd.read_csv("raw/"+file)
+	df = pd.read_csv("raw/"+file, low_memory=False)
 	print(f"Shape prior to removing rows with 'start' in any column: {df.shape}")
 	# print(df.head())
 	df = df[~df.map(lambda x: 'start' in str(x).lower()).any(axis=1)]
