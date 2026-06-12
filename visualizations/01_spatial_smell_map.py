@@ -1,9 +1,9 @@
 """Spatial smell map: hexbin of (robot_x, robot_y) colored by PC1 of the
-64-channel signal, with a companion visit-density panel.
+feature-channel signal, with a companion visit-density panel.
 
 Usage:
     python visualizations/01_spatial_smell_map.py
-    python visualizations/01_spatial_smell_map.py --channel value_12
+    python visualizations/01_spatial_smell_map.py --channel ch11_avg
     python visualizations/01_spatial_smell_map.py --gridsize 40
 """
 from __future__ import annotations
@@ -14,12 +14,12 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from utils import OUTPUT_DIR, fit_pca, humidity_residual, load_sensor_df
+from utils import OUTPUT_DIR, fit_pca, get_feature_columns, humidity_residual, load_sensor_df
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--channel", default=None, help="Single channel name (e.g. value_12). Default: PC1 of all 64.")
+    p.add_argument("--channel", default=None, help="Single feature column name (e.g. ch11_avg). Default: PC1 of all feature channels.")
     p.add_argument("--gridsize", type=int, default=60, help="Hexbin grid resolution.")
     p.add_argument("--start", default=None)
     p.add_argument("--end", default=None)
@@ -33,14 +33,20 @@ def main() -> None:
 
     if args.channel is not None:
         residual = humidity_residual(df)
-        ch_idx = int(args.channel.split("_")[1])
+        feature_cols = get_feature_columns(df)
+        if args.channel in feature_cols:
+            ch_idx = feature_cols.index(args.channel)
+        else:
+            # Fallback: try legacy value_N format
+            ch_idx = int(args.channel.split("_")[1])
         signal = residual[:, ch_idx]
         label = f"humidity-decorrelated {args.channel}"
     else:
         residual = humidity_residual(df)
         _, scores = fit_pca(df, n=1, scaled=residual)
         signal = scores[:, 0]
-        label = "PC1 of humidity-decorrelated 64 channels"
+        n_feat = len(get_feature_columns(df))
+        label = f"PC1 of humidity-decorrelated {n_feat} feature channels"
 
     x = df["robot_x_position"].to_numpy()
     y = df["robot_y_position"].to_numpy()

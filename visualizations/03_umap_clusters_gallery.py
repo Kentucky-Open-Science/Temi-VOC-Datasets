@@ -1,6 +1,6 @@
-"""UMAP embedding of the 64-channel signature, clustered with HDBSCAN.
+"""UMAP embedding of the feature-channel signature, clustered with HDBSCAN.
 
-For each cluster, finds the 9 rows nearest its centroid (in 64-D residual
+For each cluster, finds the 9 rows nearest its centroid (in feature residual
 space), loads their frames, and saves a 3x3 thumbnail grid. This is the
 "what does each smell look like?" deliverable.
 
@@ -63,7 +63,7 @@ def main() -> None:
             embedding[mask, 0], embedding[mask, 1],
             c=[palette[k]], s=8, alpha=0.7, label=f"cluster {k} (n={mask.sum()})",
         )
-    ax.set_title("UMAP of 64-channel humidity-residual smell signatures")
+    ax.set_title("UMAP of feature-channel humidity-residual smell signatures")
     ax.set_xlabel("UMAP-1")
     ax.set_ylabel("UMAP-2")
     ax.legend(loc="best", fontsize=8, markerscale=1.5)

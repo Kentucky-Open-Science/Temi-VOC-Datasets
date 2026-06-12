@@ -1,11 +1,11 @@
-"""Anomaly detection on rolling-detrended, robust z-scored 64-D smell vectors.
+"""Anomaly detection on rolling-detrended, robust z-scored feature-channel smell vectors.
 
 The previous formulation (global humidity-residual + IsolationForest) was
 dominated by long-term sensor drift: the top-50 ended up being whichever
 day had a baseline farthest from the dataset average, not actual events.
 
 Pipeline:
-  1. log1p the 64 channels.
+  1. log1p the feature channels.
   2. Drop near-constant channels (MAD == 0) — they blow up after z-scoring.
   3. Subtract a centered rolling median per channel so each frame is compared
      against its temporal neighborhood (default window = 2 hours of frames).
