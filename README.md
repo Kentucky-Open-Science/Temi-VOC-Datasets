@@ -24,5 +24,23 @@ Images associated with the processed CSV data can be found on [huggingface](http
 | robot_y_position    | float                          | Y position of the robot w.r.t. its home base                                                 |
 | frame_filename      | string                         | Filename of the picture taken by the robot when a smell was measured (see frames/ directory) |
 
+## Pipeline Scripts
+
+### `0_process_raw.py`
+Cleans raw CSV files by removing header/start rows, dropping NaN values, and renaming `value_64`/`value_65` to `temperature`/`humidity`. Outputs to `processed/`.
+
+### `1_clean_frames.py`
+Removes frame images from the `frames/` directory that are not referenced in `processed/new-sensor.csv`.
+
+### `2_prepare_features.py`
+Applies the sensor channel mapping (Configuration A) to transform the 64 raw `value_*` channels into meaningful feature columns. Inactive/base channels (mapped to 999) are dropped. The 15 active feature IDs (1–15) each have 3 replicate channels (one per detector type), which can optionally be averaged together. Temperature (16) and humidity (17) pass through unchanged.
+
+```bash
+python 2_prepare_features.py              # keep all 45 individual channels
+python 2_prepare_features.py --average    # average replicates → 15 feature columns
+```
+
+Outputs: `processed/new-sensor-features.csv`, `processed/old-sensor-features.csv`
+
 ## License
 This dataset is licenced under the Apache License 2.0.

@@ -22,7 +22,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from utils import CHANNELS, OUTPUT_DIR, frame_path, load_sensor_df, log_scale
+from utils import OUTPUT_DIR, frame_path, get_feature_columns, load_sensor_df, log_scale
 
 
 def composite_frame(
@@ -42,13 +42,14 @@ def composite_frame(
     ax_img.set_axis_off()
     ax_img.set_title(timestamp, fontsize=10)
 
+    n_channels = len(bars)
     ax_bar = fig.add_subplot(gs[0, 1])
     colors = ["#d94f4f" if v >= 0 else "#4f8fd9" for v in bars]
-    ax_bar.bar(range(64), bars, color=colors, width=0.95)
+    ax_bar.bar(range(n_channels), bars, color=colors, width=0.95)
     ax_bar.set_ylim(*bars_lim)
-    ax_bar.set_xlim(-0.5, 63.5)
-    ax_bar.set_title("64 channels (log delta vs 5-min baseline)", fontsize=9)
-    ax_bar.set_xticks([0, 16, 32, 48, 63])
+    ax_bar.set_xlim(-0.5, n_channels - 0.5)
+    ax_bar.set_title(f"{n_channels} feature channels (log delta vs 5-min baseline)", fontsize=9)
+    ax_bar.set_xticks([0, n_channels // 4, n_channels // 2, 3 * n_channels // 4, n_channels - 1])
     ax_bar.tick_params(labelsize=7)
     ax_bar.axhline(0, color="black", lw=0.5)
 
@@ -90,9 +91,10 @@ def main() -> None:
 
     print("Computing rolling baseline...")
     X = log_scale(df)
+    feature_cols = get_feature_columns(df)
     df_indexed = df.set_index("timestamp")
     base_df = (
-        pd.DataFrame(X, index=df_indexed.index, columns=CHANNELS)
+        pd.DataFrame(X, index=df_indexed.index, columns=feature_cols)
         .rolling(f"{int(args.baseline_min * 60)}s", min_periods=5)
         .median()
     )

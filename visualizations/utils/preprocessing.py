@@ -4,11 +4,12 @@ import numpy as np
 import pandas as pd
 from sklearn.decomposition import PCA
 
-from .loader import CHANNELS
+from .loader import get_feature_columns
 
 
 def log_scale(df: pd.DataFrame) -> np.ndarray:
-    X = df[CHANNELS].to_numpy(dtype=np.float64)
+    feature_cols = get_feature_columns(df)
+    X = df[feature_cols].to_numpy(dtype=np.float64)
     X = np.where(X > 0, X, np.nan)
     col_min = np.nanmin(X, axis=0)
     col_min = np.where(np.isfinite(col_min), col_min, 1.0)

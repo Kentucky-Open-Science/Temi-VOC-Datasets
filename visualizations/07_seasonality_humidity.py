@@ -20,7 +20,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 
-from utils import CHANNELS, OUTPUT_DIR, fit_pca, humidity_residual, load_sensor_df, log_scale
+from utils import OUTPUT_DIR, fit_pca, get_feature_columns, humidity_residual, load_sensor_df, log_scale
 
 
 WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"]
@@ -59,8 +59,10 @@ def panel_a_heatmap(df, residual: np.ndarray, out_path: Path) -> None:
 
 def panel_b_humidity(df, out_path: Path) -> None:
     X = log_scale(df)
+    feature_cols = get_feature_columns(df)
+    n_feat = X.shape[1]
     H = df["humidity"].to_numpy()
-    corrs = np.array([np.corrcoef(X[:, i], H)[0, 1] for i in range(64)])
+    corrs = np.array([np.corrcoef(X[:, i], H)[0, 1] for i in range(n_feat)])
     top = np.argsort(np.abs(corrs))[::-1][:4]
 
     residual = humidity_residual(df)
@@ -95,7 +97,7 @@ def panel_b_humidity(df, out_path: Path) -> None:
         ax_l.set_ylim(-ymax, ymax)
         ax_r.set_ylim(-ymax, ymax)
 
-        ax_l.set_ylabel(CHANNELS[ch_idx], fontsize=11)
+        ax_l.set_ylabel(feature_cols[ch_idx], fontsize=11)
 
         annot_style = dict(
             fontsize=10, va="top", ha="left",

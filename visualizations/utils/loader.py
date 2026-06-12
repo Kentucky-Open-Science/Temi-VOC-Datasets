@@ -7,11 +7,14 @@ import numpy as np
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SENSOR_CSV = REPO_ROOT / "processed" / "new-sensor.csv"
+SENSOR_CSV = REPO_ROOT / "processed" / "new-sensor-features.csv"
 FRAMES_DIR = REPO_ROOT / "frames"
 OUTPUT_DIR = REPO_ROOT / "visualizations" / "output"
 
+# Legacy channel list (64 value_* columns) — kept for backward compatibility.
+# New code should use get_feature_columns(df) to dynamically detect feature columns.
 CHANNELS: list[str] = [f"value_{i}" for i in range(64)]
+
 META_COLS = [
     "timestamp",
     "temperature",
@@ -20,6 +23,28 @@ META_COLS = [
     "robot_y_position",
     "frame_filename",
 ]
+
+
+def get_feature_columns(df: pd.DataFrame) -> list[str]:
+    """Return the list of smell feature column names present in a dataframe.
+
+    Detects columns matching the pattern from 2_prepare_features.py:
+      - ch{id}_avg  (averaged format)
+      - ch{id}_{replica}  (non-averaged format)
+
+    Falls back to 'value_*' columns if no 'ch*' columns are found.
+    """
+    ch_cols = sorted(
+        [c for c in df.columns if c.startswith("ch")],
+        key=lambda x: (int(x[2:].split("_")[0]), x),
+    )
+    if ch_cols:
+        return ch_cols
+    # Fallback: use legacy value_* columns
+    return sorted(
+        [c for c in df.columns if c.startswith("value_")],
+        key=lambda x: int(x.split("_")[1]),
+    )
 
 
 def load_sensor_df(
