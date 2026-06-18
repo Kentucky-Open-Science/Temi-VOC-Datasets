@@ -1,0 +1,17 @@
+# Baseline evaluation configuration (no JEPA training)
+# Just evaluates raw normalized 15-channel features with linear probe, KNN, and clustering
+# Usage: python evaluate_baseline.py --config configs/baseline.yaml
+
+# --- Paths ---
+data:
+  eval_train_csv: "processed/newSensor_training_ammonia-features.csv"
+  eval_test_csv: "processed/newSensor_testing_ammonia-features.csv"
+  norm_stats_path: "evaluation/norm_stats.json"
+  output_dir: "evaluation/baseline_results"
+  results_file: "evaluation/baseline_results/baseline_results.json"
+
+# --- Misc ---
+seed: 42
+device: "cpu"
+wandb_project: "Smell-JEPA"
+wandb_run_name: "baseline_raw_features"

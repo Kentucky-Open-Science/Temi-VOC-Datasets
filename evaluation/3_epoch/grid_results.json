@@ -1,0 +1,121 @@
+{
+  "config": {
+    "d": 128,
+    "lr": 0.001,
+    "lambda_sig": 0.02,
+    "n_heads": 8,
+    "batch_size": 128,
+    "noise_std": 0.01,
+    "epochs": 3
+  },
+  "training": {
+    "L_total": 0.5335307525773334,
+    "L_inv": 0.12761173565418293,
+    "L_reg": 20.295951344416693,
+    "all_epoch_losses": [
+      {
+        "L_total": 1.2849978238089472,
+        "L_inv": 0.4733204308483336,
+        "L_reg": 40.58387057312533
+      },
+      {
+        "L_total": 0.6313683884775537,
+        "L_inv": 0.14795918892591428,
+        "L_reg": 24.170460536337306
+      },
+      {
+        "L_total": 0.5335307525773334,
+        "L_inv": 0.12761173565418293,
+        "L_reg": 20.295951344416693
+      }
+    ]
+  },
+  "evaluation": {
+    "train_samples": 2637,
+    "val_samples": 685,
+    "test_samples": 995,
+    "val_files": [
+      "datasets/ambient_starbucks_newSensor.csv",
+      "datasets/ammonia_starbucks_newSensor.csv"
+    ],
+    "linear_probe_best_threshold": 0.01,
+    "linear_probe_val_f1": 0.7014218009478673,
+    "linear_probe_accuracy": 0.6814070351758794,
+    "linear_probe_precision": 0.6814070351758794,
+    "linear_probe_recall": 1.0,
+    "linear_probe_f1": 0.8105200239091452,
+    "linear_probe_roc_auc": 0.4096200552748388,
+    "linear_probe_auprc": 0.7361919364044175,
+    "linear_probe_confusion_matrix": [
+      [
+        0,
+        317
+      ],
+      [
+        0,
+        678
+      ]
+    ],
+    "linear_probe_tn": 0,
+    "linear_probe_fp": 317,
+    "linear_probe_fn": 0,
+    "linear_probe_tp": 678,
+    "linear_probe_num_samples": 995,
+    "linear_probe_num_positive": 678,
+    "linear_probe_num_negative": 317,
+    "linear_probe_positive_ratio": 0.6814070351758794,
+    "linear_probe_val_accuracy": 0.5401459854014599,
+    "linear_probe_val_precision": 0.5401459854014599,
+    "linear_probe_val_recall": 1.0,
+    "linear_probe_val_roc_auc": 0.6058215358215359,
+    "linear_probe_val_auprc": 0.5790860904656937,
+    "linear_probe_val_confusion_matrix": [
+      [
+        0,
+        315
+      ],
+      [
+        0,
+        370
+      ]
+    ],
+    "linear_probe_val_tn": 0,
+    "linear_probe_val_fp": 315,
+    "linear_probe_val_fn": 0,
+    "linear_probe_val_tp": 370,
+    "linear_probe_val_num_samples": 685,
+    "linear_probe_val_num_positive": 370,
+    "linear_probe_val_num_negative": 315,
+    "linear_probe_val_positive_ratio": 0.5401459854014599,
+    "knn_best_threshold": 0.01,
+    "knn_val_f1": 0.0,
+    "knn_accuracy": 0.3185929648241206,
+    "knn_precision": 0.0,
+    "knn_recall": 0.0,
+    "knn_f1": 0.0,
+    "knn_roc_auc": 0.5,
+    "knn_auprc": 0.6814070351758794,
+    "knn_confusion_matrix": [
+      [
+        317,
+        0
+      ],
+      [
+        678,
+        0
+      ]
+    ],
+    "knn_tn": 317,
+    "knn_fp": 0,
+    "knn_fn": 678,
+    "knn_tp": 0,
+    "knn_num_samples": 995,
+    "knn_num_positive": 678,
+    "knn_num_negative": 317,
+    "knn_positive_ratio": 0.6814070351758794,
+    "silhouette_score": 0.7227077484130859,
+    "embedding_mean_norm": 5.362247943878174,
+    "embedding_std": 0.4785846471786499,
+    "embedding_pairwise_cosine_mean": 0.9886154532432556
+  }
+}

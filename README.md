@@ -42,5 +42,20 @@ python 2_prepare_features.py --average    # average replicates → 15 feature co
 
 Outputs: `processed/new-sensor-features.csv`, `processed/old-sensor-features.csv`
 
+## Evaluation Datasets
+
+In addition to the full sensor logs, two labeled evaluation datasets are provided for ammonia detection benchmarking:
+
+### `processed/newSensor_training_ammonia-features.csv`
+Training set for ammonia detection. Contains 15-channel averaged feature columns (`ch1_avg`–`ch15_avg`) plus `temperature` and `humidity`, with binary `class` labels (`ambient` / `ammonia`) and a `file` column identifying the source environment. Used for training downstream classifiers and self-supervised pretraining.
+
+### `processed/newSensor_testing_ammonia-features.csv`
+Held-out test set for ammonia detection. Collected from a single consistent sensor run where ammonia was poured in the middle of the recording — the sensor response rises and falls in a controlled pattern, providing the cleanest evaluation signal. Same schema as the training set. Used only for final evaluation — never for training or hyperparameter tuning.
+
+### `processed/new-sensor-features.csv`
+Full unlabeled dataset with 15-channel averaged features from all environments. Used for self-supervised pretraining of the Smell-JEPA encoder.
+
+See [`evaluation/README.md`](evaluation/README.md) for the full evaluation pipeline, baseline results, and Smell-JEPA architecture details.
+
 ## License
 This dataset is licenced under the Apache License 2.0.
