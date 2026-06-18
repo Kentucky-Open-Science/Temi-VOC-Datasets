@@ -1,0 +1,42 @@
+# Smell-JEPA single-run training configuration
+# Usage: python train.py --config configs/jepa_single.yaml
+
+# --- Paths ---
+data:
+  csv_path: "processed/new-sensor-features.csv"
+  eval_train_csv: "processed/newSensor_training_ammonia-features.csv"
+  eval_test_csv: "processed/newSensor_testing_ammonia-features.csv"
+  norm_stats_path: "evaluation/norm_stats.json"
+  output_dir: "evaluation"
+  results_file: "evaluation/grid_results.json"
+  best_model_file: "evaluation/best_model.pth"
+
+# --- Model ---
+model:
+  d: 128
+  n_layers: 3
+  n_heads: 8
+  dropout: 0.1
+
+# --- Training ---
+training:
+  batch_size: 128
+  learning_rate: 0.001
+  weight_decay: 0.04
+  adamw_eps: 1.0e-6
+  warmup_ratio: 0.1
+  min_lr: 1.0e-6
+  noise_std: 0.01
+  epochs: 1
+
+# --- SIGReg ---
+sigreg:
+  lambda_sig: 0.02
+  knots: 17
+  num_slices: 256
+
+# --- Misc ---
+seed: 42
+device: "cuda"
+wandb_project: "Smell-JEPA"
+wandb_run_name: "jepa_d128_lr3e-4_sig0.02"

@@ -7,6 +7,11 @@ Channel map legend:
   - 16: temperature → kept as-is
   - 17: humidity → kept as-is
 
+Works with CSV files that have either:
+  - ch1–ch64 columns (new format: file, temperature, humidity, class, etc.)
+  - value_0–value_63 columns (old format: timestamp, robot positions, etc.)
+All non-channel, non-temperature, non-humidity columns pass through as-is.
+
 Usage:
     python 2_prepare_features.py              # keep all 45 individual channels
     python 2_prepare_features.py --average    # average replicates → 15 feature columns
@@ -29,21 +34,21 @@ CHANNEL_MAP = [
 
 INPUT_DIR = Path("processed")
 OUTPUT_DIR = Path("processed")
-INPUT_FILES = ["new-sensor.csv", "old-sensor.csv"]
+INPUT_FILES = ["newSensor_testing_ammonia.csv", "newSensor_training_ammonia.csv"]
 
-# Columns that are NOT value_* channels and should pass through unchanged
-PASSTHROUGH_COLS = [
-    "timestamp",
-    "temperature",
-    "humidity",
-    "robot_x_position",
-    "robot_y_position",
-    "frame_filename",
-]
+def get_channel_columns(df: pd.DataFrame) -> list[str]:
+    """Return sorted list of channel columns present in the dataframe.
 
+    Supports two formats:
+      - New: 'ch1'..'ch64'
+      - Old: 'value_0'..'value_63'
+    """
+    # New format: ch1..ch64
+    ch_cols = [c for c in df.columns if c.startswith("ch") and c[2:].isdigit()]
+    if ch_cols:
+        return sorted(ch_cols, key=lambda x: int(x[2:]))
 
-def get_value_columns(df: pd.DataFrame) -> list[str]:
-    """Return sorted list of 'value_*' columns present in the dataframe."""
+    # Old format: value_0..value_63
     return sorted(
         [c for c in df.columns if c.startswith("value_")],
         key=lambda x: int(x.split("_")[1]),
@@ -54,26 +59,31 @@ def process_dataframe(df: pd.DataFrame, average: bool) -> pd.DataFrame:
     """Apply channel mapping to a dataframe.
 
     Args:
-        df: DataFrame with value_0..value_63 columns plus metadata.
+        df: DataFrame with ch1..ch64 or value_0..value_63 columns plus metadata.
         average: If True, average the 3 replicate channels per feature ID.
 
     Returns:
         DataFrame with feature columns (ch{id}_avg or ch{id}_{replica}),
         temperature, humidity, and any passthrough metadata columns.
     """
-    value_cols = get_value_columns(df)
+    ch_cols = get_channel_columns(df)
 
-    if len(value_cols) != 64:
-        print(f"  Warning: expected 64 value_* columns, found {len(value_cols)}.")
+    if len(ch_cols) != 64:
+        print(f"  Warning: expected 64 channel columns, found {len(ch_cols)}.")
 
-    # Separate passthrough columns (those that exist in this dataframe)
-    passthrough = [c for c in PASSTHROUGH_COLS if c in df.columns]
+    # Auto-detect passthrough columns: everything that isn't a channel,
+    # temperature, or humidity column passes through as-is.
+    channel_set = set(ch_cols)
+    passthrough = [
+        c for c in df.columns
+        if c not in channel_set and c not in ("temperature", "humidity")
+    ]
     meta_df = df[passthrough].copy() if passthrough else pd.DataFrame(index=df.index)
 
-    # Build mapping: feature_id → list of (column_name, column_index)
+    # Build mapping: feature_id → list of column names
     # Only for feature IDs 1–15 (not 999, 16, 17)
     feature_groups: dict[int, list[str]] = {}
-    for i, col in enumerate(value_cols):
+    for i, col in enumerate(ch_cols):
         if i >= len(CHANNEL_MAP):
             break
         fid = CHANNEL_MAP[i]
@@ -95,31 +105,22 @@ def process_dataframe(df: pd.DataFrame, average: bool) -> pd.DataFrame:
                 result_parts.append(df[col])
                 col_names.append(f"ch{fid}_{r}")
 
-    # Add temperature and humidity from the value_* columns (indices 64, 65)
-    # These were already renamed by 0_process_raw.py, but we also handle the
-    # case where they might still be value_64/value_65
+    # Add temperature and humidity (already named columns in the CSV)
     if "temperature" in df.columns:
         result_parts.append(df["temperature"])
-        col_names.append("temperature")
-    elif len(value_cols) > 64:
-        result_parts.append(df[value_cols[64]])
         col_names.append("temperature")
 
     if "humidity" in df.columns:
         result_parts.append(df["humidity"])
-        col_names.append("humidity")
-    elif len(value_cols) > 65:
-        result_parts.append(df[value_cols[65]])
         col_names.append("humidity")
 
     # Build result dataframe
     result = pd.concat(result_parts, axis=1)
     result.columns = col_names
 
-    # Prepend passthrough columns (timestamp first, then metadata)
+    # Prepend passthrough columns (file, class, timestamp, etc.)
     for col in passthrough:
-        if col not in ("temperature", "humidity"):
-            result.insert(0, col, meta_df[col])
+        result.insert(0, col, meta_df[col])
 
     return result
 

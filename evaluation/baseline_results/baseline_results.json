@@ -1,0 +1,94 @@
+{
+  "type": "baseline_raw_features",
+  "config": {
+    "seed": 42
+  },
+  "evaluation": {
+    "train_samples": 2637,
+    "val_samples": 685,
+    "test_samples": 995,
+    "val_files": [
+      "datasets/ambient_starbucks_newSensor.csv",
+      "datasets/ammonia_starbucks_newSensor.csv"
+    ],
+    "linear_probe_best_threshold": 0.01,
+    "linear_probe_val_f1": 0.6742857142857143,
+    "linear_probe_accuracy": 0.5849246231155779,
+    "linear_probe_precision": 0.6802721088435374,
+    "linear_probe_recall": 0.7374631268436578,
+    "linear_probe_f1": 0.7077140835102619,
+    "linear_probe_roc_auc": 0.3039092524869025,
+    "linear_probe_auprc": 0.6129034091605957,
+    "linear_probe_confusion_matrix": [
+      [
+        82,
+        235
+      ],
+      [
+        178,
+        500
+      ]
+    ],
+    "linear_probe_tn": 82,
+    "linear_probe_fp": 235,
+    "linear_probe_fn": 178,
+    "linear_probe_tp": 500,
+    "linear_probe_num_samples": 995,
+    "linear_probe_num_positive": 678,
+    "linear_probe_num_negative": 317,
+    "linear_probe_positive_ratio": 0.6814070351758794,
+    "linear_probe_val_accuracy": 0.583941605839416,
+    "linear_probe_val_precision": 0.5841584158415841,
+    "linear_probe_val_recall": 0.7972972972972973,
+    "linear_probe_val_roc_auc": 0.2708451308451309,
+    "linear_probe_val_auprc": 0.4054167292752062,
+    "linear_probe_val_confusion_matrix": [
+      [
+        105,
+        210
+      ],
+      [
+        75,
+        295
+      ]
+    ],
+    "linear_probe_val_tn": 105,
+    "linear_probe_val_fp": 210,
+    "linear_probe_val_fn": 75,
+    "linear_probe_val_tp": 295,
+    "linear_probe_val_num_samples": 685,
+    "linear_probe_val_num_positive": 370,
+    "linear_probe_val_num_negative": 315,
+    "linear_probe_val_positive_ratio": 0.5401459854014599,
+    "knn_best_threshold": 0.01,
+    "knn_val_f1": 0.0,
+    "knn_accuracy": 0.3185929648241206,
+    "knn_precision": 0.0,
+    "knn_recall": 0.0,
+    "knn_f1": 0.0,
+    "knn_roc_auc": 0.5,
+    "knn_auprc": 0.6814070351758794,
+    "knn_confusion_matrix": [
+      [
+        317,
+        0
+      ],
+      [
+        678,
+        0
+      ]
+    ],
+    "knn_tn": 317,
+    "knn_fp": 0,
+    "knn_fn": 678,
+    "knn_tp": 0,
+    "knn_num_samples": 995,
+    "knn_num_positive": 678,
+    "knn_num_negative": 317,
+    "knn_positive_ratio": 0.6814070351758794,
+    "silhouette_score": 0.8145630359649658,
+    "feature_mean_norm": 3.9034781455993652,
+    "feature_std": 0.4860672652721405,
+    "feature_pairwise_cosine_mean": 0.9407094120979309
+  }
+}
