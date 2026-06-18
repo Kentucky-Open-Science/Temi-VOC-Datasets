@@ -196,4 +196,4 @@ python evaluation/train.py --config evaluation/configs/jepa_three.yaml
 
 ## Reference
 
-Based on the JEPA architecture specification and SIGReg implementation. See the original [`Smell-JEPA/`](../../Smell-JEPA/) directory for the standalone version of this pipeline.
+Based on the JEPA architecture specification and SIGReg implementation.
